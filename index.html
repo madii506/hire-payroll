@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://hire-payroll.vercel.app/og.png">
 <link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Plex-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/h.css?v=4">
+<link rel="stylesheet" href="/assets/css/h.css?v=5">
 </head>
 <body data-page="home">
 
@@ -40,7 +40,7 @@
   </div>
 </section>
 
-<div class="marq" aria-hidden="true"><div class="tr" id="marq"></div></div>
+<div class="marq" aria-hidden="true"><div class="tr" id="marq"></div><div class="tr rev" id="marq2"></div></div>
 
 <section class="band" id="how">
   <div class="wrap">
@@ -145,7 +145,7 @@
         </div>
         <div class="kv card" style="background:transparent">
           <div>Payroll pool per run <b id="oPool">—</b></div>
-          <div>Runs per day <b>288</b></div>
+          <div>Runs per day <b data-count="288">288</b></div>
           <div>Your weight <b id="oWeight">—</b></div>
         </div>
         <p class="note">Assumes wallets on payroll hold 70% of supply at an average 1.25× rank, and 10% of fees go to gas and USDC account rent. Real pay changes every run with volume and holders.</p>
@@ -177,6 +177,8 @@
   </div>
 </section>
 
+<div class="kin" aria-hidden="true"><div class="kt" id="kin"></div></div>
+
 <section class="band tint" id="feed">
   <div class="wrap">
     <div class="head">
@@ -196,7 +198,7 @@
         <div class="card-h">Payroll schedule <em>UTC</em></div>
         <div class="kv">
           <div>Runs <b>every 5 minutes</b></div>
-          <div>Runs per day <b>288</b></div>
+          <div>Runs per day <b data-count="288">288</b></div>
           <div>Next slot <b data-at>--:--</b></div>
           <div>First run <b>first slot after launch</b></div>
           <div>Status <b class="m">Pre-launch</b></div>
@@ -243,8 +245,8 @@
   </div>
 </section>
 
-<script src="/assets/js/core.js?v=1"></script>
-<script src="/assets/js/home.js?v=3"></script>
-<script type="module" src="/assets/js/hq.js?v=3"></script>
+<script src="/assets/js/core.js?v=2"></script>
+<script src="/assets/js/home.js?v=4"></script>
+<script type="module" src="/assets/js/hq.js?v=4"></script>
 </body>
 </html>

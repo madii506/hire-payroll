@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="HIRE">
 <meta name="twitter:image" content="https://hire-payroll.vercel.app/og.png">
 <link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/h.css?v=3">
+<link rel="stylesheet" href="/assets/css/h.css?v=5">
 </head>
 <body data-page="payroll">
 
@@ -29,16 +29,16 @@
     <div class="ph-r rv" style="--d:2"><span class="pill mut"><span class="dot"></span>Pre-launch</span><span class="pill next">Next slot <b data-left class="mono">--:--</b></span></div>
   </div>
   <div class="stats rv">
-    <div><span>Runs paid</span><b>—</b><small>starts at launch</small></div>
-    <div><span>USDC paid</span><b>—</b><small>all runs</small></div>
-    <div><span>Wallets on payroll</span><b>—</b><small>≥ 100,000 $HIRE</small></div>
-    <div><span>Pool right now</span><b>—</b><small>fees since the last run</small></div>
+    <div><span>Next slot in</span><b class="mono" data-left>--:--</b><small data-at>--:--</small></div>
+    <div><span>Slot of the day</span><b class="mono" data-slotidx>---/288</b><small>288 runs a day</small></div>
+    <div><span>Paid in</span><b>USDC</b><small>straight to wallets, no claim</small></div>
+    <div><span>Runs paid</span><b>None yet</b><small>payroll starts at launch</small></div>
   </div>
   <div class="grid2">
-    <div class="card rv">
-      <div class="card-h">Payroll runs <em><span class="dot"></span>pre-launch</em></div>
-      <table class="tbl"><thead><tr><th>Slot</th><th>Pool</th><th>Wallets</th><th>Transaction</th></tr></thead></table>
-      <div class="empty"><b>No runs yet.</b>The first run is the first 5-minute slot after $HIRE launches. Each run will show its pool, how many wallets it paid and its transactions.</div>
+    <div class="card board rv">
+      <div class="card-h">Payroll board <em><span class="dot"></span>pre-launch</em></div>
+      <div class="brd" id="pbrd" aria-hidden="true"></div>
+      <div class="sr">No runs yet. The first run is the first 5-minute slot after $HIRE launches. Each run will show its pool, how many wallets it paid and its transactions.</div>
     </div>
     <div class="stack">
       <div class="card big-clock rv" style="--d:1"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="82" fill="none" stroke="#1B2030" stroke-width="12"/><circle data-ring cx="95" cy="95" r="82" fill="none" stroke="#2A5BFF" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="bct"><b data-left>--:--</b><span>Next slot</span></div><span class="pill next" style="margin-top:8px"><span data-at>--:--</span></span><p>Slots tick every 5 minutes. Before launch nothing is paid; the first run after launch pays the fees collected since trading started.</p></div>
@@ -54,6 +54,7 @@ pay    = pool × your weight ÷ all weights
     </div>
   </div>
 </div></main>
-<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/core.js?v=2"></script>
+<script>HIRE.board(document.getElementById("pbrd"), 3, 6);</script>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="HIRE">
 <meta name="twitter:image" content="https://hire-payroll.vercel.app/og.png">
 <link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/h.css?v=3">
+<link rel="stylesheet" href="/assets/css/h.css?v=5">
 </head>
 <body data-page="stub">
 
@@ -34,8 +34,9 @@
       <div class="card rv" style="--d:1"><div class="card-h">What a pay stub shows</div><div class="kv">
         <div>Rank <b>Intern → CEO</b></div><div>On the clock <b>hours since last sale</b></div><div>Weight <b>balance × rank</b></div><div>Last run <b>USDC + transaction</b></div><div>Paid all time <b>USDC total</b></div></div></div>
     </div>
-    <div class="rv" style="--d:1">
-      <div class="stub" id="stub">
+    <div class="prn rv" id="prn" style="--d:1">
+      <div class="prn-head"><span class="tc-mk"><svg viewBox="200 200 600 600" fill="#fff" aria-hidden="true"><rect x="300" y="240" width="110" height="520"/><path d="M300 560A200 200 0 0 1 700 560L700 760L590 760L590 560A90 90 0 0 0 410 560Z"/><circle cx="645" cy="296" r="56"/></svg></span><i id="prnLed"></i><div class="prn-slot"></div></div>
+      <div class="prn-out"><div class="stub" id="stub">
         <h3>PAY STUB <span style="color:var(--blue)"><svg viewBox="200 200 600 600" fill="currentColor" aria-hidden="true" style="width:30px;height:30px"><rect x="300" y="240" width="110" height="520"/><path d="M300 560A200 200 0 0 1 700 560L700 760L590 760L590 560A90 90 0 0 0 410 560Z"/><circle cx="645" cy="296" r="56"/></svg></span></h3>
         <div class="hd">EMPLOYEE</div>
         <div class="sl"><span>Wallet</span><b id="stW">—</b></div>
@@ -48,11 +49,11 @@
         <div class="sl"><span>Last run</span><b>—</b></div>
         <div class="sl tot"><span>Paid all time</span><b id="stT">—</b></div>
         <div class="hd" id="stNote">PAYROLL STARTS AT LAUNCH</div>
-      </div>
+      </div></div>
     </div>
   </div>
 </div></main>
-<script src="/assets/js/core.js?v=1"></script>
-<script src="/assets/js/stub.js?v=1"></script>
+<script src="/assets/js/core.js?v=2"></script>
+<script src="/assets/js/stub.js?v=2"></script>
 </body>
 </html>
