@@ -7,11 +7,20 @@
 
   // hero clock label
   if (C.launched) { $('#cwLabel').textContent = 'Next payroll run'; $('#cwState').hidden = true; }
+  // hero: the copy lifts away while the 3D camera rises (scroll progress in --sp)
+  const heroEl = $('.hero');
+  if (heroEl && !RM) {
+    let tk = false;
+    const upd = () => { tk = false; const k = Math.min(1, Math.max(0, scrollY / Math.max(1, heroEl.offsetHeight))); heroEl.style.setProperty('--sp', k.toFixed(3)); };
+    addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+  }
 
   // ---------- open positions marquee ----------
   const JOBS = ['Senior Bag Holder', 'Head of Not Selling', 'Chart Watcher, night shift', 'Chief Diamond Hands Officer', 'Intern, paid in USDC', 'VP of Holding', 'Associate Floor Defender', 'Director of Patience', 'Payroll Enjoyer', 'Junior Dip Buyer'];
   const items = JOBS.map(j => `<span><b>${esc(j)}</b><em>Hiring</em></span>`).join('');
   $('#marq').innerHTML = items + items;
+  const m2 = $('#marq2');
+  if (m2) { const rk = C.ranks.map(r => `<span><b>${esc(r.t)}</b>${r.h ? (r.h < 24 ? r.h + ' hours' : r.h / 24 + (r.h === 24 ? ' day' : ' days')) : 'day one'}<em>${Number.isInteger(r.x) ? r.x.toFixed(1) : r.x}×</em></span>`).join(''); m2.innerHTML = rk + rk + rk + rk; }
 
   // ---------- 01: the job, step by step ----------
   const steps = $$('#steps .step'), bar = $('#trackBar');
@@ -79,21 +88,46 @@
   if (lad) {
     lad.innerHTML = C.ranks.map((r, i) => `<div class="rung rv" style="--k:${i};--w:${(r.x / 2.5 * 100).toFixed(0)}%;--d:${i}"><div class="who">${WHO}</div><div class="x">${Number.isInteger(r.x) ? r.x.toFixed(1) : String(+r.x.toFixed(2))}<small>×</small></div><b>${esc(r.t)}</b><span>${hrs(r.h)}</span><div class="bar"><i></i></div></div>`).join('');
     M.reveal(lad);
-    const rungs = $$('.rung', lad); let ri = 0;
-    if (!RM) setInterval(() => { rungs.forEach((r, i) => r.classList.toggle('on', i === ri)); ri = (ri + 1) % rungs.length; }, 1100);
+    const rungs = $$('.rung', lad), climb = document.createElement('div'), quitPill = $('.ladder-note .pill.quit');
+    climb.className = 'climb'; climb.setAttribute('aria-hidden', 'true'); climb.innerHTML = `<i>${WHO}</i>`; lad.appendChild(climb);
+    const show = i => rungs.forEach((r, j) => r.classList.toggle('on', j === i));
+    const place = (i, cls) => { const r = rungs[i], ic = climb.firstChild; climb.style.transform = `translate(${r.offsetLeft + r.offsetWidth / 2}px, ${r.offsetTop - 52}px)`; ic.classList.remove('hop', 'fall', 'cheer'); void ic.offsetWidth; if (cls) ic.classList.add(cls); };
+    let ci = 0, ladOn = false, started = false;
+    const go = () => {
+      if (!ladOn) { started = false; return; }
+      if (ci < rungs.length - 1) { ci++; show(ci); place(ci, 'hop'); setTimeout(go, 1150); return; }
+      climb.firstChild.classList.add('cheer');
+      setTimeout(() => {
+        ci = 0; show(0); place(0, 'fall');
+        if (quitPill) { quitPill.classList.remove('flash'); void quitPill.offsetWidth; quitPill.classList.add('flash'); }
+        setTimeout(go, 1600);
+      }, 1900);
+    };
+    show(0); place(0);
+    addEventListener('resize', () => place(ci));
+    new IntersectionObserver(es => { ladOn = es[0].isIntersecting; if (ladOn && !started && !RM) { started = true; setTimeout(go, 900); } }, { threshold: .25 }).observe(lad);
   }
 
   // ---------- 04: pay calculator ----------
   const sel = $('#cRank');
   if (sel) {
     sel.innerHTML = C.ranks.map((r, i) => `<option value="${i}"${i === 2 ? ' selected' : ''}>${esc(r.t)} · ${r.x}×</option>`).join('');
+    const oDay = $('#oDay'); oDay.innerHTML = '<span class="odo" id="odo"></span><small>USDC</small>';
+    const odo = $('#odo'); let odoLive = RM;
+    const roll = () => $$('.dg', odo).forEach(d => { d.firstChild.style.transform = `translateY(${-(odoLive ? +d.dataset.v : 0) * 10}%)`; });
+    const odoSet = str => {
+      if (odo.dataset.s && odo.dataset.s.length === str.length) [...str].forEach((c, k) => { const cell = odo.children[k]; if (/\d/.test(c)) cell.dataset.v = c; else cell.textContent = c; });
+      else odo.innerHTML = [...str].map((c, k) => /\d/.test(c) ? `<span class="dg" data-v="${c}" style="--k:${k}"><b>${'0123456789'.split('').map(d => `<span>${d}</span>`).join('')}</b></span>` : `<span>${esc(c)}</span>`).join('');
+      odo.dataset.s = str; odo.setAttribute('aria-label', str); roll();
+    };
+    new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); setTimeout(() => { odoLive = true; roll(); }, 250); } }, { threshold: .4 }).observe(oDay);
     const vol = s => Math.pow(10, 4 + s / 100 * (Math.log10(5e7) - 4));
     const hold = s => Math.pow(10, -2 + s / 100 * (Math.log10(5) + 2));
     const calc = () => {
       const v = vol(+$('#cVol').value), fee = +$('#cFee').value / 100, h = hold(+$('#cHold').value), r = C.ranks[+sel.value];
       $('#oVol').textContent = M.usd(v); $('#oFee').textContent = fee.toFixed(2) + '%'; $('#oHold').textContent = (h < .1 ? h.toFixed(3) : h.toFixed(2)) + '%';
       const day = v * fee / 100 * (1 - C.opsCut), run = day / 288, share = (h / 100 * r.x) / (0.7 * 1.25), mine = day * share;
-      $('#oDay').innerHTML = M.usd(mine).replace('$', '$') + '<small>USDC</small>';
+      odoSet(M.usd(mine));
       $('#oRun').textContent = M.usd(mine / 288); $('#oWeek').textContent = M.usd(mine * 7); $('#oMonth').textContent = M.usd(mine * 30);
       $('#oPool').textContent = M.usd(run) + ' USDC'; $('#oWeight').textContent = `${r.x}× on ${(h < .1 ? h.toFixed(3) : h.toFixed(2))}%`;
     };
@@ -126,46 +160,30 @@
   const pl = $('#postLine');
   if (pl) pl.href = 'https://x.com/intent/post?text=' + encodeURIComponent('Crypto is cooked. I got hired.\n\n$HIRE pays its holders in USDC every 5 minutes.');
 
-  // ---------- 06: the payroll board. Real 5-minute slots on split-flap tiles; before launch every slot passes with no run ----------
-  const brd = $('#brd');
-  if (brd && !C.launched) {
-    const CAD = C.cadenceMs, narrow = () => innerWidth < 560, padR = (s, n) => (s + ' '.repeat(n)).slice(0, n);
-    brd.innerHTML = '<div class="br hd"><span>UTC</span><span class="sl">SLOT</span><span>STATUS</span></div>' + '<div class="br"><span class="f tm"></span><span class="f sl"></span><span class="f st"></span></div>'.repeat(6);
-    const rows = $$('.br:not(.hd)', brd);
-    const setF = (el, str, flip) => {
-      const tiles = el.children;
-      if (tiles.length !== str.length) { el.innerHTML = [...str].map(c => { const v = c === ' ' ? '' : esc(c); return `<i data-v="${v}">${v}</i>`; }).join(''); return; }
-      [...str].forEach((c, j) => {
-        const t = tiles[j], v = c === ' ' ? '' : c;
-        if (t.dataset.v === v) return; t.dataset.v = v;
-        if (!flip || RM) { t.textContent = v; return; }
-        t.classList.remove('fl'); void t.offsetWidth; t.style.animationDelay = (j * 22) + 'ms'; t.classList.add('fl'); t.addEventListener('animationend', () => t.classList.remove('fl'), { once: true });
-        setTimeout(() => { if (t.dataset.v === v) t.textContent = v; }, j * 22 + 160);
-      });
+  // ---------- kinetic type band ----------
+  const kin = $('#kin');
+  if (kin) {
+    const WORDS = ['Holding is the job.', 'Paid in USDC.', 'Every 5 minutes.', 'Selling is quitting.'];
+    const one = WORDS.map((w, i) => `<span${i % 2 ? ' class="o"' : ''}>${esc(w)}<i>${MARKW}</i></span>`).join('');
+    kin.innerHTML = one + one;
+    let x = 0, v = 0, dir = -1, lastY = scrollY, half = 1, kOn = false, lastT = performance.now();
+    const measure = () => { half = Math.max(1, kin.scrollWidth / 2); };
+    measure(); addEventListener('resize', measure); document.fonts && document.fonts.ready.then(measure);
+    new IntersectionObserver(es => { kOn = es[0].isIntersecting; }).observe(kin.parentElement);
+    addEventListener('scroll', () => { const dy = scrollY - lastY; lastY = scrollY; if (dy) { dir = dy > 0 ? -1 : 1; v = Math.min(2600, v + Math.abs(dy) * 8); } }, { passive: true });
+    const tick = now => {
+      requestAnimationFrame(tick);
+      const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+      if (!kOn || document.hidden) return;
+      v *= Math.pow(.05, dt); x += dir * (64 + v) * dt;
+      if (x <= -half) x += half; if (x > 0) x -= half;
+      kin.style.transform = `translate3d(${x.toFixed(1)}px,0,0) skewX(${(dir * Math.min(7, v / 170)).toFixed(2)}deg)`;
     };
-    let mode = '';
-    const render = flip => {
-      const now = Date.now(), nx = M.nextSlot(now), n = narrow(), left = Math.max(0, nx - now);
-      const cd = M.pad(Math.floor(left / 60000)) + ':' + M.pad(Math.floor(left / 1000) % 60);
-      if (mode !== (n ? 'n' : 'w')) { mode = n ? 'n' : 'w'; $$('.f', brd).forEach(f => { f.innerHTML = ''; }); flip = false; }
-      rows.forEach((r, i) => {
-        const t = nx + (i - 2) * CAD, d = new Date(t), kind = i < 2 ? 'past' : i === 2 ? 'next' : 'fut';
-        r.className = 'br ' + kind;
-        const idx = Math.floor((d.getUTCHours() * 60 + d.getUTCMinutes()) / 5) + 1;
-        const st = kind === 'past' ? (n ? 'NO RUN' : 'NO RUN · PRE-LAUNCH') : kind === 'next' ? (n ? 'IN ' + cd : 'NEXT · IN ' + cd) : 'SCHEDULED';
-        setF($('.tm', r), M.utc(t), flip);
-        setF($('.sl', r), String(idx).padStart(3, '0') + '/288', flip);
-        setF($('.st', r), padR(st, n ? 9 : 19), flip);
-      });
-    };
-    // boot: blank tiles first, they flip in when the board scrolls into view
-    rows.forEach(r => { $('.tm', r).innerHTML = '<i></i>'.repeat(5); $('.sl', r).innerHTML = '<i></i>'.repeat(7); $('.st', r).innerHTML = '<i></i>'.repeat(narrow() ? 9 : 19); });
-    mode = narrow() ? 'n' : 'w';
-    let on = false, booted = false;
-    new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !booted) { booted = true; render(true); } }, { threshold: .2 }).observe(brd);
-    setInterval(() => { if (booted && on && !document.hidden) render(true); }, 1000);
-    addEventListener('resize', () => { if (booted) render(false); });
+    if (!RM) requestAnimationFrame(tick);
   }
+
+  // ---------- 06: the payroll board (shared with /payroll) ----------
+  M.board($('#brd'), 2, 3);
 
   // ---------- end: the punch clock. Clock in stamps your real time on your own time card ----------
   const punch = $('#punch');

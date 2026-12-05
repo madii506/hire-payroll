@@ -33,8 +33,9 @@ function start() {
     AZ = Math.PI / 4 + (mobile ? 0.16 : 0.28);
     project();
   }
+  let spS = 0;
   function project() {
-    const z = 1 + (1 - intro) * 0.65, a = W / Hh, h = VIEW * z, w = h * a, sx = shift / W * w, oy = h * oyK;
+    const z = 1 + (1 - intro) * 0.65 + spS * 0.38, a = W / Hh, h = VIEW * z, w = h * a, sx = shift / W * w, oy = h * oyK;
     cam.left = -w / 2 - sx; cam.right = w / 2 - sx; cam.top = h / 2 + oy; cam.bottom = -h / 2 + oy;
     cam.updateProjectionMatrix();
   }
@@ -245,7 +246,7 @@ function start() {
     x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, 312, 76, 38); x.fill();
     x.fillStyle = fg; x.font = '600 38px Plex, ui-monospace, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 160, 45);
   });
-  const desks = [];
+  const desks = [], hitList = [];
   const capsule = (r, l, m) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 10), m); o.castShadow = true; return o; };
   function buildDesks() {
     for (let i = 0; i < 12; i++) {
@@ -276,7 +277,8 @@ function start() {
       paid.scale.set(1.45, 0.38, 1); paid.position.set(0, 2.62, 0.95); paid.renderOrder = 6; g.add(paid);
       scene.add(g);
       const land = new THREE.Vector3(0, 1.02, 0.22); g.updateMatrixWorld(); g.localToWorld(land);
-      desks.push({ g, worker, head, arms, tag, paid, land, a, mult: MULT[rank], phase: Math.random() * 6 });
+      g.traverse(o => { if (o.isMesh) { o.userData.di = i; hitList.push(o); } });
+      desks.push({ g, worker, head, arms, tag, paid, land, a, mult: MULT[rank], phase: Math.random() * 6, hopT: -9 });
     }
   }
   buildDesks();
@@ -309,9 +311,17 @@ function start() {
   }
   if (H.onSlot) H.onSlot(() => payroll());
 
-  // ---------- input: gentle orbit toward the pointer ----------
-  let mx = 0, my = 0, ax = 0, ay = 0;
-  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+  // ---------- input: gentle orbit toward the pointer; hover or tap a desk and its worker hops ----------
+  let mx = 0, my = 0, ax = 0, ay = 0, hoverDi = -1, pend = null;
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const pick = (cx, cy) => {
+    const r = cv.getBoundingClientRect(); if (cy < r.top || cy > r.bottom) return -1;
+    ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects(hitList, false)[0]; return hit ? hit.object.userData.di : -1;
+  };
+  const hopAt = di => { if (di < 0) return; const d = desks[di]; if (clock.elapsedTime - d.hopT > 0.7) d.hopT = clock.elapsedTime; };
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; if (e.pointerType === 'mouse') pend = [e.clientX, e.clientY]; }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') hopAt(pick(e.clientX, e.clientY)); }, { passive: true });
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
@@ -327,16 +337,21 @@ function start() {
     if (!visible || document.hidden) return;
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
-    intro = RM ? 1 : Math.min(1, intro + dt / 2.4); project();
+    intro = RM ? 1 : Math.min(1, intro + dt / 2.4);
+    if (!RM) { const spT = Math.min(1, Math.max(0, scrollY / Math.max(1, (hero ? hero.offsetHeight : Hh)))); spS += (spT - spS) * Math.min(1, dt * 7); }
+    project();
     if (!firstRun && t > 2.0) { firstRun = true; payroll(); }
     // camera
     ax += ((RM ? 0 : mx * 0.3) - ax) * 0.04; ay += ((RM ? 0 : my * 0.12) - ay) * 0.04;
-    const az = AZ + (RM ? 0 : Math.sin(t * 0.07) * 0.1) + ax, el = 0.62 - ay * 0.4 + (1 - ease(intro)) * 0.25, dist = 60;
+    const az = AZ + (RM ? 0 : Math.sin(t * 0.07) * 0.1) + ax + spS * 0.42, el = 0.62 - ay * 0.4 + (1 - ease(intro)) * 0.25 + spS * 0.46, dist = 60;
     cam.position.set(Math.cos(az) * Math.cos(el) * dist, Math.sin(el) * dist, Math.sin(az) * Math.cos(el) * dist);
     cam.lookAt(target);
     // workers type, screens scroll
+    if (pend && !RM) { const di = pick(pend[0], pend[1]); pend = null; if (di !== hoverDi) { hoverDi = di; hopAt(di); } }
     for (const d of desks) {
-      d.worker.position.y = Math.sin(t * 7 + d.phase) * 0.012; d.head.rotation.x = Math.sin(t * 1.3 + d.phase) * 0.12;
+      const hk = (t - d.hopT) / 0.6, hop = hk >= 0 && hk < 1 ? Math.sin(Math.PI * hk) : 0;
+      d.worker.position.y = Math.sin(t * 7 + d.phase) * 0.012 + hop * 0.42; d.head.rotation.x = Math.sin(t * 1.3 + d.phase) * 0.12 - hop * 0.3;
+      d.tag.scale.set(1.5 * (1 + hop * 0.22), 0.4 * (1 + hop * 0.22), 1);
       if (!RM) { d.arms[0].rotation.x = -0.36 + Math.max(0, Math.sin(t * 15 + d.phase)) * 0.09; d.arms[1].rotation.x = -0.36 + Math.max(0, Math.sin(t * 15 + d.phase + 2.2)) * 0.09; }
     }
     screens.forEach((s, i) => { s.offset.y = (t * (0.035 + i * 0.012)) % 1; });

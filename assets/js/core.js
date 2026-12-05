@@ -57,6 +57,8 @@
     $$('[data-left]').forEach(e => { if (e.textContent !== txt) e.textContent = txt; });
     $$('[data-at]').forEach(e => { const v = M.utc(nx) + ' UTC'; if (e.textContent !== v) e.textContent = v; });
     $$('[data-ring]').forEach(e => e.setAttribute('stroke-dashoffset', (100 - k * 100).toFixed(2)));
+    const nd = new Date(nx), sx = String(Math.floor((nd.getUTCHours() * 60 + nd.getUTCMinutes()) / 5) + 1).padStart(3, '0') + '/288';
+    $$('[data-slotidx]').forEach(e => { if (e.textContent !== sx) e.textContent = sx; });
     if (nx !== lastSlot) { const slot = lastSlot; lastSlot = nx; slotFns.forEach(f => { try { f(slot); } catch (e) {} }); }
   };
   clock(); setInterval(clock, 250);
@@ -72,9 +74,42 @@
     const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = pre + fmtN(to * e, d) + suf; if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
+  // headings: every word rises out of its own mask when the heading scrolls in
+  const splitWords = el => {
+    let i = 0;
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        if (!n.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(p => {
+          if (!p) return;
+          if (!p.trim()) { frag.appendChild(document.createTextNode(p)); return; }
+          const w = document.createElement('span'), s = document.createElement('span');
+          w.className = 'wd'; s.className = 'wi'; s.style.setProperty('--wi', i++); s.textContent = p; w.appendChild(s); frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+    });
+    walk(el); el.classList.add('wsplit', 'rv');
+  };
+  if (!RM) $$('.h2, .ph h1, .end h2, .lost h1').forEach(el => { if (!el.closest('.hero')) splitWords(el); });
+  // eyebrows: mono letters shuffle, then settle left to right
+  const GLY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const scramble = el => {
+    if (RM || el.dataset.scr) return; el.dataset.scr = 1;
+    const fin = el.textContent, t0 = performance.now(), dur = 620 + fin.length * 14;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), n = Math.floor(k * k * fin.length);
+      el.textContent = fin.slice(0, n) + [...fin.slice(n)].map(c => /[\s—·,.]/.test(c) ? c : GLY[(Math.random() * GLY.length) | 0]).join('');
+      if (k < 1) requestAnimationFrame(step); else el.textContent = fin;
+    };
+    requestAnimationFrame(step);
+  };
+  M.scramble = scramble;
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; e.target.classList.add('vis'); io.unobserve(e.target);
     if (e.target.dataset.count != null) countUp(e.target);
+    if (e.target.classList.contains('eye')) scramble(e.target);
   }), { rootMargin: '0px 0px -8% 0px' }) : null;
   M.reveal = (root = document) => $$('.rv, [data-count]', root).forEach(el => io ? io.observe(el) : el.classList.add('vis'));
   M.reveal();
@@ -92,6 +127,57 @@
     if (!CONFIG.ca) { el.hidden = true; return; }
     el.innerHTML = `<code>${esc(CONFIG.ca)}</code><button type="button">Copy</button>`;
     $('button', el).addEventListener('click', () => M.copy(CONFIG.ca, 'Contract address copied'));
+  });
+
+  // ---------- the payroll board: real 5-minute slots on split-flap tiles. Before launch every slot passes with no run ----------
+  M.board = (brd, past = 2, fut = 3) => {
+    if (!brd || CONFIG.launched) return;
+    const N = past + 1 + fut, narrow = () => innerWidth < 560, padR = (s, n) => (s + ' '.repeat(n)).slice(0, n);
+    brd.innerHTML = '<div class="br hd"><span>UTC</span><span class="sl">SLOT</span><span>STATUS</span></div>' + '<div class="br"><span class="f tm"></span><span class="f sl"></span><span class="f st"></span></div>'.repeat(N);
+    const rows = $$('.br:not(.hd)', brd);
+    const setF = (el, str, flip) => {
+      const tiles = el.children;
+      if (tiles.length !== str.length) { el.innerHTML = [...str].map(c => { const v = c === ' ' ? '' : esc(c); return `<i data-v="${v}">${v}</i>`; }).join(''); return; }
+      [...str].forEach((c, j) => {
+        const t = tiles[j], v = c === ' ' ? '' : c;
+        if (t.dataset.v === v) return; t.dataset.v = v;
+        if (!flip || RM) { t.textContent = v; return; }
+        t.classList.remove('fl'); void t.offsetWidth; t.style.animationDelay = (j * 22) + 'ms'; t.classList.add('fl');
+        t.addEventListener('animationend', () => t.classList.remove('fl'), { once: true });
+        setTimeout(() => { if (t.dataset.v === v) t.textContent = v; }, j * 22 + 160);
+      });
+    };
+    let mode = narrow() ? 'n' : 'w';
+    const render = flip => {
+      const now = Date.now(), nx = M.nextSlot(now), n = narrow(), left = Math.max(0, nx - now);
+      const cd = pad(Math.floor(left / 60000)) + ':' + pad(Math.floor(left / 1000) % 60);
+      if (mode !== (n ? 'n' : 'w')) { mode = n ? 'n' : 'w'; $$('.f', brd).forEach(f => { f.innerHTML = ''; }); flip = false; }
+      rows.forEach((r, i) => {
+        const t = nx + (i - past) * CAD, d = new Date(t), kind = i < past ? 'past' : i === past ? 'next' : 'fut';
+        r.className = 'br ' + kind;
+        const idx = Math.floor((d.getUTCHours() * 60 + d.getUTCMinutes()) / 5) + 1;
+        const st = kind === 'past' ? (n ? 'NO RUN' : 'NO RUN · PRE-LAUNCH') : kind === 'next' ? (n ? 'IN ' + cd : 'NEXT · IN ' + cd) : 'SCHEDULED';
+        setF($('.tm', r), M.utc(t), flip);
+        setF($('.sl', r), String(idx).padStart(3, '0') + '/288', flip);
+        setF($('.st', r), padR(st, n ? 9 : 19), flip);
+      });
+    };
+    rows.forEach(r => { $('.tm', r).innerHTML = '<i></i>'.repeat(5); $('.sl', r).innerHTML = '<i></i>'.repeat(7); $('.st', r).innerHTML = '<i></i>'.repeat(narrow() ? 9 : 19); });
+    let on = false, booted = false;
+    new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !booted) { booted = true; render(true); } }, { threshold: .2 }).observe(brd);
+    setInterval(() => { if (booted && on && !document.hidden) render(true); }, 1000);
+    addEventListener('resize', () => { if (booted) render(false); });
+  };
+
+  // primary buttons lean toward the cursor
+  if (!RM && matchMedia('(pointer: fine)').matches) $$('.btn.pri').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(((e.clientX - r.left) / r.width - .5) * 8).toFixed(1)}px, ${(((e.clientY - r.top) / r.height - .5) * 6 - 1).toFixed(1)}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+  // cards lean toward the pointer
+  if (!RM && matchMedia('(pointer: fine)').matches) $$('.step, .job, .rule').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg) translateY(-4px)`; });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
   });
 
   // FAQ accordions
