@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIRE</title>
+<meta name="description" content="How $HIRE payroll works: the 5-minute run, weights and ranks, fees, eligibility, quitting, and what is live.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/fav-192.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HIRE">
+<meta property="og:description" content="How $HIRE payroll works: the 5-minute run, weights and ranks, fees, eligibility, quitting, and what is live.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HIRE">
+<meta name="twitter:image" content="/og.png">
+<link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/h.css?v=3">
+</head>
+<body data-page="docs">
+
+<main class="app"><div class="wrap">
+  <div class="ph"><div><h1>Docs</h1><p>Everything payroll does, the exact math behind it, and what is live today.</p></div></div>
+  <div class="doc">
+    <nav class="toc" aria-label="Contents"><a href="#overview">Overview</a><a href="#run">The 5-minute run</a><a href="#weight">Weight and ranks</a><a href="#fees">Fees</a><a href="#eligible">Who gets paid</a><a href="#quit">Quitting</a><a href="#stubs">Pay stubs</a><a href="#badge">The badge</a><a href="#status">What's live</a><a href="#risks">Risks</a></nav>
+    <div>
+      <section id="overview"><div class="eye">01 — Overview</div><h2>Payroll for holders</h2>
+        <p>$HIRE is a memecoin with a job attached. Crypto is cooked, so holding $HIRE is the job: every 5 minutes, the coin's trading fees are swapped to <b>USDC</b> and paid out to every wallet that holds it.</p>
+        <p>The longer a wallet holds without selling, the higher its rank and the bigger its share. A sale or transfer out is quitting: the wallet goes back to Intern.</p></section>
+      <section id="run"><div class="eye">02 — The run</div><h2>The 5-minute run</h2>
+        <p>Runs happen on fixed slots, every 5 minutes on the clock (:00, :05, :10 … UTC). Each run does the same five things:</p>
+<pre>1. collect   creator fees earned since the last run
+2. reserve   keep 10% for gas and new USDC account rent
+3. swap      the rest from SOL to USDC through Jupiter
+4. weigh     every eligible wallet: balance × rank multiplier
+5. pay       pool × wallet weight ÷ all weights, straight to each wallet</pre>
+        <p>No claim step: USDC arrives in the wallet. Every run is published with its pool, the number of wallets paid and its transactions.</p></section>
+      <section id="weight"><div class="eye">03 — Math</div><h2>Weight and ranks</h2>
+        <p>A wallet's weight is its $HIRE balance times its rank multiplier. Rank is the number of hours since the wallet's balance last went down.</p>
+        <table class="tbl"><thead><tr><th>Rank</th><th>Hours held</th><th>Multiplier</th></tr></thead><tbody>
+          <tr><td><b>Intern</b></td><td>0</td><td class="mono">1.0×</td></tr><tr><td><b>Associate</b></td><td>6</td><td class="mono">1.1×</td></tr><tr><td><b>Analyst</b></td><td>24</td><td class="mono">1.25×</td></tr><tr><td><b>Manager</b></td><td>72</td><td class="mono">1.5×</td></tr><tr><td><b>Director</b></td><td>168</td><td class="mono">1.75×</td></tr><tr><td><b>VP</b></td><td>336</td><td class="mono">2.0×</td></tr><tr><td><b>CEO</b></td><td>720</td><td class="mono">2.5×</td></tr></tbody></table>
+<pre>weight_i = balance_i × multiplier(rank_i)
+pay_i    = pool × weight_i ÷ Σ weight</pre>
+        <p>Example: two wallets hold the same balance. One is an Intern (1.0×), the other a CEO (2.5×). The CEO is paid 2.5 times as much from every run.</p></section>
+      <section id="fees"><div class="eye">04 — Money</div><h2>Fees</h2>
+        <p>pump.fun pays a creator fee on every $HIRE trade. pump.fun sets the rate by market cap, between <b>0.05% and 0.95%</b> of each trade. Those fees are the only source of payroll.</p>
+<pre>creator fees      100%
+  ops reserve      10%   gas for transfers, rent for new USDC accounts
+  payroll          90%   swapped to USDC, paid every 5 minutes</pre>
+        <p>There are no other fees, no team allocation from payroll and no buyback. If nobody trades, the pool is empty and the run pays nothing.</p></section>
+      <section id="eligible"><div class="eye">05 — Rules</div><h2>Who gets paid</h2>
+        <ul><li>Wallets holding at least <b>100,000 $HIRE</b> (0.01% of supply). Smaller balances are skipped; their share stays in the next pool.</li><li>Pools and program accounts are excluded: the bonding curve, the PumpSwap pool and the burn address are never paid.</li><li>Payments smaller than one cent roll over to the next run instead of being sent.</li><li>A wallet that has never held USDC gets its USDC account opened on its first payment; the ops reserve pays that rent.</li></ul></section>
+      <section id="quit"><div class="eye">06 — Rules</div><h2>Quitting</h2>
+        <p>Any drop in a wallet's balance resets its rank to Intern on the next run: a sale, or a transfer to another wallet, including your own. Buying more never resets a rank; new tokens earn at the rank the wallet already has. Everything a wallet was paid before stays in that wallet.</p></section>
+      <section id="stubs"><div class="eye">07 — Records</div><h2>Pay stubs</h2>
+        <p>The <a class="b" href="/stub">Pay stub</a> page reads any wallet: its rank, hours on the clock, weight, last payment and total paid. The <a class="b" href="/payroll">Payroll</a> page lists every run with its transactions, so every number can be checked on-chain.</p></section>
+      <section id="badge"><div class="eye">08 — Extras</div><h2>The badge</h2>
+        <p>The <a class="b" href="/badge">Get hired</a> page makes an employee ID with your X handle, name, title and rank. It is drawn in your browser; a photo you add is never uploaded. The badge is for fun: it does not change your rank or your pay.</p></section>
+      <section id="status"><div class="eye">09 — Status</div><h2>What's live</h2>
+        <div class="callout"><b>Pre-launch.</b> $HIRE has not launched yet. The site, the clock, the calculator and the badge maker work today. The payroll engine switches on at launch: until then nothing is paid, the ledger is empty and every total reads "—".</div>
+        <p>At launch: the contract address goes on every page, the first run happens at the first 5-minute slot, and every run after that is listed on the Payroll page.</p></section>
+      <section id="risks"><div class="eye">10 — Read this</div><h2>Risks</h2>
+        <ul><li>$HIRE is a memecoin. The job is a joke; the token is not a salary or an investment.</li><li>Pay depends entirely on trading volume and can be zero for long stretches.</li><li>The creator fee rate is set by pump.fun and can change.</li><li>Swaps, transfers and RPCs can fail; a failed run rolls its pool into the next one.</li><li>Nothing here is financial advice.</li></ul></section>
+    </div>
+  </div>
+</div></main>
+<script src="/assets/js/core.js?v=1"></script>
+<script>
+(function () { const links = [...document.querySelectorAll('.toc a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const on = () => { let i = 0; secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top < 160) i = j; }); links.forEach((a, j) => a.classList.toggle('on', j === i)); };
+  addEventListener('scroll', on, { passive: true }); on(); })();
+</script>
+</body>
+</html>

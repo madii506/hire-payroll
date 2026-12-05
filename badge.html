@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIRE</title>
+<meta name="description" content="Make your $HIRE employee badge: your X handle, your title, your rank. Download it or post it.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/fav-192.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HIRE">
+<meta property="og:description" content="Make your $HIRE employee badge: your X handle, your title, your rank. Download it or post it.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HIRE">
+<meta name="twitter:image" content="/og.png">
+<link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/h.css?v=3">
+</head>
+<body data-page="badge">
+
+<main class="app"><div class="wrap">
+  <div class="ph"><div><h1 class="rv">Get hired</h1><p class="rv" style="--d:1">Make your $HIRE employee ID and post it. Everything happens in your browser; a photo you add never leaves this page.</p></div></div>
+  <div class="maker">
+    <div class="card ctrl rv">
+      <div class="field"><label for="bHandle">X handle</label><input class="inp" id="bHandle" placeholder="@yourname" maxlength="16" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="bName">Name on the badge</label><input class="inp" id="bName" placeholder="Your name" maxlength="22" autocomplete="off"></div>
+      <div class="field"><label for="bTitle">Title</label><select class="inp" id="bTitle"></select></div>
+      <div class="field"><label>Rank</label><div class="seg" id="bRank"></div></div>
+      <div class="field"><label>Photo</label><div class="upl"><label class="btn sec sm" for="bPhoto">Add a photo</label><input id="bPhoto" type="file" accept="image/*" class="sr"><button class="btn sec sm" id="bNoPhoto" type="button" hidden>Remove</button><span class="m" style="font-size:13px" id="bPhotoName">initials if empty</span></div></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="bDl" type="button">Download PNG</button><a class="btn sec" id="bPost" target="_blank" rel="noopener">Post on X</a></div>
+    </div>
+    <div class="card prev rv" style="--d:1"><canvas id="badge" width="1200" height="750" aria-label="Your employee badge preview"></canvas><span class="m mono" style="font-size:12px">1200 × 750 PNG</span></div>
+  </div>
+</div></main>
+<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/badge.js?v=1"></script>
+</body>
+</html>

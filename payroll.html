@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIRE</title>
+<meta name="description" content="The $HIRE payroll: a run every 5 minutes, paid in USDC to every holder, every transaction listed.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/fav-192.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HIRE">
+<meta property="og:description" content="The $HIRE payroll: a run every 5 minutes, paid in USDC to every holder, every transaction listed.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HIRE">
+<meta name="twitter:image" content="/og.png">
+<link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/h.css?v=3">
+</head>
+<body data-page="payroll">
+
+<main class="app"><div class="wrap">
+  <div class="ph">
+    <div><h1 class="rv">Payroll</h1><p class="rv" style="--d:1">Every run, every wallet, every transaction. Payroll runs every 5 minutes, on the clock: :00, :05, :10 and so on, UTC.</p></div>
+    <div class="ph-r rv" style="--d:2"><span class="pill mut"><span class="dot"></span>Pre-launch</span><span class="pill next">Next slot <b data-left class="mono">--:--</b></span></div>
+  </div>
+  <div class="stats rv">
+    <div><span>Runs paid</span><b>—</b><small>starts at launch</small></div>
+    <div><span>USDC paid</span><b>—</b><small>all runs</small></div>
+    <div><span>Wallets on payroll</span><b>—</b><small>≥ 100,000 $HIRE</small></div>
+    <div><span>Pool right now</span><b>—</b><small>fees since the last run</small></div>
+  </div>
+  <div class="grid2">
+    <div class="card rv">
+      <div class="card-h">Payroll runs <em><span class="dot"></span>pre-launch</em></div>
+      <table class="tbl"><thead><tr><th>Slot</th><th>Pool</th><th>Wallets</th><th>Transaction</th></tr></thead></table>
+      <div class="empty"><b>No runs yet.</b>The first run is the first 5-minute slot after $HIRE launches. Each run will show its pool, how many wallets it paid and its transactions.</div>
+    </div>
+    <div class="stack">
+      <div class="card big-clock rv" style="--d:1"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="82" fill="none" stroke="#1B2030" stroke-width="12"/><circle data-ring cx="95" cy="95" r="82" fill="none" stroke="#2A5BFF" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="bct"><b data-left>--:--</b><span>Next slot</span></div><span class="pill next" style="margin-top:8px"><span data-at>--:--</span></span><p>Slots tick every 5 minutes. Before launch nothing is paid; the first run after launch pays the fees collected since trading started.</p></div>
+      <div class="card rv" style="--d:2"><div class="card-h">How a run is computed</div>
+<pre class="formula"><span class="c">// every 5 minutes</span>
+pool   = fees since last run × <span class="k">90%</span>   <span class="c">→ swapped to USDC</span>
+weight = balance × rank multiplier
+pay    = pool × your weight ÷ all weights
+<span class="c">// wallets under 100,000 $HIRE are skipped;
+// their share stays in the next pool</span></pre></div>
+      <div class="card rv" style="--d:3"><div class="card-h">Run settings</div><div class="kv">
+        <div>Cadence <b>every 5 min</b></div><div>Paid in <b>USDC</b></div><div>Minimum balance <b>100,000 $HIRE</b></div><div>Ops reserve <b>10% of fees</b></div><div>Swap route <b>Jupiter</b></div><div>Claim needed <b>none</b></div></div></div>
+    </div>
+  </div>
+</div></main>
+<script src="/assets/js/core.js?v=1"></script>
+</body>
+</html>

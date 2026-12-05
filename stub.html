@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIRE</title>
+<meta name="description" content="Look up any wallet's $HIRE pay stub: rank, hours on the clock, weight and every USDC payment.">
+<meta name="theme-color" content="#0B0D12">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/fav-192.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HIRE">
+<meta property="og:description" content="Look up any wallet's $HIRE pay stub: rank, hours on the clock, weight and every USDC payment.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HIRE">
+<meta name="twitter:image" content="/og.png">
+<link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/h.css?v=3">
+</head>
+<body data-page="stub">
+
+<main class="app"><div class="wrap">
+  <div class="ph"><div><h1 class="rv">Pay stub</h1><p class="rv" style="--d:1">Paste a wallet to see its rank, hours on the clock, payroll weight and every USDC payment it received.</p></div></div>
+  <div class="grid2">
+    <div class="stack">
+      <form class="card ctrl rv" id="sForm" style="padding:24px;display:grid;gap:16px" autocomplete="off">
+        <div class="field"><label for="sWallet">Wallet address</label><input class="inp mono" id="sWallet" placeholder="Solana address" spellcheck="false" maxlength="44"></div>
+        <div class="row"><button class="btn pri" type="submit">Look up</button><span class="m" id="sMsg" style="font-size:13.5px"></span></div>
+      </form>
+      <div class="card rv" style="--d:1"><div class="card-h">What a pay stub shows</div><div class="kv">
+        <div>Rank <b>Intern → CEO</b></div><div>On the clock <b>hours since last sale</b></div><div>Weight <b>balance × rank</b></div><div>Last run <b>USDC + transaction</b></div><div>Paid all time <b>USDC total</b></div></div></div>
+    </div>
+    <div class="rv" style="--d:1">
+      <div class="stub" id="stub">
+        <h3>PAY STUB <span style="color:var(--blue)"><svg viewBox="200 200 600 600" fill="currentColor" aria-hidden="true" style="width:30px;height:30px"><rect x="300" y="240" width="110" height="520"/><path d="M300 560A200 200 0 0 1 700 560L700 760L590 760L590 560A90 90 0 0 0 410 560Z"/><circle cx="645" cy="296" r="56"/></svg></span></h3>
+        <div class="hd">EMPLOYEE</div>
+        <div class="sl"><span>Wallet</span><b id="stW">—</b></div>
+        <div class="sl"><span>Rank</span><b>—</b></div>
+        <div class="sl"><span>On the clock</span><b>—</b></div>
+        <div class="sl"><span>Weight</span><b>—</b></div>
+        <div class="hd">PAY</div>
+        <div class="sl"><span>Pay period</span><b>every 5 min</b></div>
+        <div class="sl"><span>Paid in</span><b>USDC</b></div>
+        <div class="sl"><span>Last run</span><b>—</b></div>
+        <div class="sl tot"><span>Paid all time</span><b id="stT">—</b></div>
+        <div class="hd" id="stNote">PAYROLL STARTS AT LAUNCH</div>
+      </div>
+    </div>
+  </div>
+</div></main>
+<script src="/assets/js/core.js?v=1"></script>
+<script src="/assets/js/stub.js?v=1"></script>
+</body>
+</html>
